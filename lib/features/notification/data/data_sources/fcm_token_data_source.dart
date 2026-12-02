@@ -18,4 +18,9 @@ abstract class FcmTokenDataSource {
   Future<HttpResponse<NullableBaseRes>> putFcmToken({
     @Body() required FcmTokenReq body,
   });
+
+  @DELETE('/api/v1/fcm/token')
+  Future<HttpResponse<NullableBaseRes>> deleteFcmToken({
+    @Query('deviceId') required String deviceId,
+  });
 }

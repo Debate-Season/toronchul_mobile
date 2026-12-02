@@ -9,4 +9,8 @@ abstract class FcmTokenRepository {
   Future<UiState<void>> putFcmToken({
     required FcmTokenEntity entity,
   });
+
+  Future<UiState<void>> deleteFcmToken({
+    required String deviceId,
+  });
 }

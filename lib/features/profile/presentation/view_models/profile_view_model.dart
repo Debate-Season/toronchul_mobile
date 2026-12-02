@@ -1,3 +1,4 @@
+import 'package:debateseason_frontend_v1/core/services/fcm_service.dart';
 import 'package:debateseason_frontend_v1/core/services/secure_storage_service.dart';
 import 'package:debateseason_frontend_v1/core/services/shared_preferences_service.dart';
 import 'package:debateseason_frontend_v1/features/profile/domain/entities/profile_entity.dart';
@@ -45,6 +46,7 @@ class ProfileViewModel extends GetxController {
   }
 
   Future<UiState<void>> postLogout() async {
+    await FcmService().deleteFcmToken();
     return await _usersLogoutRepository.postUsersLogout();
   }
 
