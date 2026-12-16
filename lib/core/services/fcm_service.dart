@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:debateseason_frontend_v1/common/enums/opinion_type.dart';
 import 'package:debateseason_frontend_v1/core/network/dio_client.dart';
 import 'package:debateseason_frontend_v1/core/routers/get_router_name.dart';
 import 'package:debateseason_frontend_v1/core/services/shared_preferences_service.dart';
@@ -230,6 +231,15 @@ class FcmService {
           ? Get.find<RoomDataSource>()
           : RoomDataSource(DioClient().dio);
       final response = await dataSource.getRoom(chatroomId: chatRoomId);
+
+      // 입장(찬반)을 선택하지 않은 방이면 채팅방 대신 입장 선택 화면으로 보냄
+      if (response.data.opinion == OpinionType.neutral) {
+        Get.toNamed(
+          GetRouterName.debate,
+          arguments: {'chatroom_id': chatRoomId, 'issue_title': ''},
+        );
+        return;
+      }
 
       Get.toNamed(
         GetRouterName.chat,
