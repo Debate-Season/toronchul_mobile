@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:debateseason_frontend_v1/core/network/dio_client.dart';
 import 'package:debateseason_frontend_v1/core/routers/get_router_name.dart';
 import 'package:debateseason_frontend_v1/core/services/shared_preferences_service.dart';
 import 'package:debateseason_frontend_v1/features/chat/data/data_sources/room_data_source.dart';
@@ -8,6 +9,7 @@ import 'package:debateseason_frontend_v1/features/notification/domain/repositori
 import 'package:debateseason_frontend_v1/utils/logger.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
 
@@ -31,11 +33,19 @@ class FcmService {
   String? _currentToken;
   String? _currentDeviceId;
 
+  // 앱 종료 상태에서 알림 탭으로 실행된 경우, 메인 화면 진입 후 이동할 채팅방 ID
+  String? _pendingChatId;
+
+  // initialize()가 한 번만 실행되도록 보장 (재로그인 시 리스너 중복 등록 및 late final 재할당 방지)
+  Future<void>? _initFuture;
+
   factory FcmService() => _instance;
 
   FcmService._internal();
 
-  Future<void> initialize() async {
+  Future<void> initialize() => _initFuture ??= _initialize();
+
+  Future<void> _initialize() async {
     _messaging = FirebaseMessaging.instance;
     _prefs = SharedPreferencesService();
     _repository = Get.find<FcmTokenRepository>();
@@ -47,6 +57,11 @@ class FcmService {
     _setupForegroundMessageHandler();
     _setupBackgroundTapHandler();
     await _handleInitialMessage();
+
+    if (kDebugMode) {
+      // Firebase 콘솔 테스트 메시지 발송용
+      log.d('[DEBUG] FCM Token: ${await _messaging.getToken()}');
+    }
   }
 
   Future<void> _requestPermission() async {
@@ -147,13 +162,18 @@ class FcmService {
     final message = await _messaging.getInitialMessage();
     if (message != null) {
       log.d('App opened from terminated state via notification: ${message.data}');
-      final chatId = message.data['chatId'];
-      if (chatId != null) {
-        // 앱 초기화 후 이동해야 하므로 딜레이
-        Future.delayed(const Duration(milliseconds: 500), () {
-          _navigateToChat(chatId);
-        });
-      }
+      // 스플래시 → 메인 화면 이동(offAllNamed) 시 스택이 초기화되므로,
+      // 메인 진입 후 consumePendingNavigation()에서 이동한다.
+      _pendingChatId = message.data['chatId'];
+    }
+  }
+
+  /// 메인 화면 진입 직후 호출: 앱 실행을 유발한 알림이 있으면 해당 채팅방으로 이동
+  void consumePendingNavigation() {
+    final chatId = _pendingChatId;
+    _pendingChatId = null;
+    if (chatId != null) {
+      _navigateToChat(chatId);
     }
   }
 
@@ -185,7 +205,10 @@ class FcmService {
     if (chatRoomId == null) return;
 
     try {
-      final dataSource = Get.find<RoomDataSource>();
+      // RoomDataSource는 DebateBinding에서만 등록되므로 미등록 상태일 수 있음
+      final dataSource = Get.isRegistered<RoomDataSource>()
+          ? Get.find<RoomDataSource>()
+          : RoomDataSource(DioClient().dio);
       final response = await dataSource.getRoom(chatroomId: chatRoomId);
 
       Get.toNamed(
@@ -199,6 +222,7 @@ class FcmService {
 
   Future<void> registerFcmToken() async {
     try {
+      await initialize();
       _currentToken = await _messaging.getToken();
 
       if (_currentToken != null && _currentDeviceId != null) {
@@ -264,6 +288,7 @@ class FcmService {
 
   Future<void> deleteFcmToken() async {
     try {
+      await initialize();
       if (_currentDeviceId == null) {
         await _initializeDeviceId();
       }

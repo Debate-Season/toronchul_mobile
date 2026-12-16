@@ -127,12 +127,8 @@ class AuthViewModel extends GetxController {
 
   Future<void> _initializeAndRegisterFcm() async {
     try {
-      final fcmService = FcmService();
-      await fcmService.initialize();
-      await fcmService.registerFcmToken();
-      fcmService.setupForegroundMessageHandler();
-      fcmService.setupBackgroundMessageHandler();
-      log.d('FCM initialized and token registered successfully');
+      // initialize()는 스플래시에서 이미 호출됨 (중복 호출 시에도 1회만 실행)
+      await FcmService().registerFcmToken();
     } catch (e, stack) {
       log.e('FCM initialization failed: $e\n$stack');
     }

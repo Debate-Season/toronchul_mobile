@@ -1,5 +1,6 @@
 import 'package:debateseason_frontend_v1/common/constants/error_constants.dart';
 import 'package:debateseason_frontend_v1/core/routers/get_router_name.dart';
+import 'package:debateseason_frontend_v1/core/services/fcm_service.dart';
 import 'package:debateseason_frontend_v1/core/services/secure_storage_service.dart';
 import 'package:debateseason_frontend_v1/core/services/shared_preferences_service.dart';
 import 'package:debateseason_frontend_v1/features/splash/domain/app_version_entity.dart';
@@ -30,9 +31,20 @@ class SplashViewModel extends GetxController {
   }
 
   void _startSplash() async {
-    await Future.delayed(const Duration(seconds: 1));
+    await Future.wait([
+      Future.delayed(const Duration(seconds: 1)),
+      _initializeFcm(),
+    ]);
 
     await getAppVersions();
+  }
+
+  Future<void> _initializeFcm() async {
+    try {
+      await FcmService().initialize();
+    } catch (e, stack) {
+      log.e('FCM initialization failed: $e\n$stack');
+    }
   }
 
   Future<void> getAppVersions() async {
@@ -71,6 +83,9 @@ class SplashViewModel extends GetxController {
     );
 
     if (accessToken.isNotEmpty) {
+      // 자동 로그인 사용자도 토큰 등록 (변경 없으면 내부에서 스킵)
+      FcmService().registerFcmToken();
+
       if (termsStatus) {
         if (profileStatus) {
           nextRoute.value = GetRouterName.main;

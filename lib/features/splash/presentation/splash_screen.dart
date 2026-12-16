@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:debateseason_frontend_v1/common/constants/error_constants.dart';
 import 'package:debateseason_frontend_v1/core/routers/get_router_name.dart';
+import 'package:debateseason_frontend_v1/core/services/fcm_service.dart';
 import 'package:debateseason_frontend_v1/features/splash/domain/app_version_entity.dart';
 import 'package:debateseason_frontend_v1/features/splash/presentation/splash_view_model.dart';
 import 'package:debateseason_frontend_v1/features/splash/splash_constants.dart';
@@ -28,6 +29,10 @@ class SplashScreen extends GetView<SplashViewModel> {
           Get.offAllNamed(routeName, arguments: controller.profileStatus);
         } else {
           Get.offAllNamed(routeName);
+          if (routeName == GetRouterName.main) {
+            // 알림 탭으로 앱이 실행된 경우 메인 진입 후 채팅방으로 이동
+            FcmService().consumePendingNavigation();
+          }
         }
       }
     });
