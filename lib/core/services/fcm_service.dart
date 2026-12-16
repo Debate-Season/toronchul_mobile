@@ -106,6 +106,19 @@ class FcmService {
         }
       },
     );
+
+    // Android 8.0+ 알림 채널 생성 (서버 푸시의 channel_id 'chat'과 일치해야 함)
+    await _localNotifications
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()
+        ?.createNotificationChannel(
+          const AndroidNotificationChannel(
+            'chat',
+            '채팅 알림',
+            description: '토론 채팅방 메시지 알림',
+            importance: Importance.high,
+          ),
+        );
   }
 
   Future<void> _setupTokenRefreshListener() async {
