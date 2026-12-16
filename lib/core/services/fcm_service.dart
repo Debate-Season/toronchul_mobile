@@ -196,20 +196,26 @@ class FcmService {
     required String body,
     required String payload,
   }) async {
-    const androidDetails = AndroidNotificationDetails(
+    // 서버 푸시와 같은 기준으로 채팅방별 알림 1개만 유지
+    // (서버: android tag / apns thread-id = 'chat-{chatId}', 시스템 알림 id는 0)
+    final chatTag = 'chat-$payload';
+
+    final androidDetails = AndroidNotificationDetails(
       'chat',
       '채팅 알림',
       channelDescription: '토론 채팅방 메시지 알림',
       importance: Importance.high,
       priority: Priority.high,
+      tag: chatTag,
     );
-    const iosDetails = DarwinNotificationDetails();
+    final iosDetails = DarwinNotificationDetails(threadIdentifier: chatTag);
 
     await _localNotifications.show(
-      DateTime.now().millisecondsSinceEpoch ~/ 1000,
+      // Android는 (tag, id)로 알림을 구분 → 서버 푸시(id 0)와 같은 알림을 교체
+      Platform.isAndroid ? 0 : (int.tryParse(payload) ?? 0),
       title,
       body,
-      const NotificationDetails(android: androidDetails, iOS: iosDetails),
+      NotificationDetails(android: androidDetails, iOS: iosDetails),
       payload: payload,
     );
   }
