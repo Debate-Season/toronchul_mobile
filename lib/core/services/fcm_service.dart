@@ -80,8 +80,9 @@ class FcmService {
   Future<void> _initializeDeviceId() async {
     final deviceInfo = DeviceInfoPlugin();
     if (Platform.isAndroid) {
-      final androidInfo = await deviceInfo.androidInfo;
-      _currentDeviceId = androidInfo.id;
+      // androidInfo.id는 기기 고유값이 아닌 OS 빌드 번호(예: AP31.240617.003)이므로
+      // 설치 시 UUID를 생성해 저장하고 재사용한다.
+      _currentDeviceId = _prefs.getOrCreateDeviceId();
     } else if (Platform.isIOS) {
       final iosInfo = await deviceInfo.iosInfo;
       _currentDeviceId = iosInfo.identifierForVendor;

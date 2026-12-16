@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SharedPreferencesService {
@@ -45,5 +47,35 @@ class SharedPreferencesService {
 
   String getString(String key) => _prefs.getString(key) ?? '';
 
-  Future<void> clear() async => await _prefs.clear();
+  static const _deviceIdKey = 'device_id';
+
+  /// 앱 설치 단위의 고유 기기 ID (FCM 토큰 관리용). 없으면 UUID v4를 생성해 저장.
+  String getOrCreateDeviceId() {
+    final saved = _prefs.getString(_deviceIdKey);
+    if (saved != null && saved.isNotEmpty) return saved;
+
+    final newId = _generateUuidV4();
+    _prefs.setString(_deviceIdKey, newId);
+    return newId;
+  }
+
+  String _generateUuidV4() {
+    final random = Random.secure();
+    final bytes = List<int>.generate(16, (_) => random.nextInt(256));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40; // version 4
+    bytes[8] = (bytes[8] & 0x3f) | 0x80; // variant
+    final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
+        '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
+  }
+
+  /// 로그아웃/탈퇴 시 호출. 기기 ID는 유지한다.
+  /// (기기 ID가 바뀌면 서버에 같은 FCM 토큰이 다른 deviceId로 중복 등록될 수 있음)
+  Future<void> clear() async {
+    final deviceId = _prefs.getString(_deviceIdKey);
+    await _prefs.clear();
+    if (deviceId != null) {
+      await _prefs.setString(_deviceIdKey, deviceId);
+    }
+  }
 }
