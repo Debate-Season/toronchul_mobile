@@ -14,7 +14,7 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace = "com.rosyocean.debateseason"
     compileSdk = 35
-    ndkVersion = "25.1.8937393"
+    ndkVersion = "26.1.10909125"
 
     compileOptions {
         // flutter_local_notifications 요구사항
@@ -49,7 +49,7 @@ android {
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.release
+            signingConfig = signingConfigs.debug
             minifyEnabled false
             shrinkResources false
         }

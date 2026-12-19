@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:debateseason_frontend_v1/core/routers/get_router_name.dart';
 import 'package:debateseason_frontend_v1/core/services/fcm_service.dart';
 import 'package:debateseason_frontend_v1/core/services/pip_controller.dart';
@@ -23,7 +25,8 @@ void main() async {
   final prefsService = SharedPreferencesService();
   await prefsService.init();
   if (kDebugMode) {
-    await dotenv.load(fileName: '.env.dev');
+    final envFile = Platform.isAndroid ? '.env.dev.android' : '.env.dev.ios';
+    await dotenv.load(fileName: envFile);
   } else {
     await dotenv.load(fileName: '.env.prod');
     AmplitudeUtil.init();

@@ -62,10 +62,10 @@ class AuthViewModel extends GetxController {
       return UiState.success(loginStatus);
     } catch (e, stack) {
       log.d('카카오 로그인 실패\n $e \n $stack');
-      print('================= 카카오 로그인 에러 시작 =================');
-      print('에러 내용: $e');
-      print('스택 트레이스: $stack');
-      print('================= 카카오 로그인 에러 끝 =================');
+      log.e('================= 카카오 로그인 에러 시작 =================');
+      log.e('에러 내용: $e');
+      log.e('스택 트레이스: $stack');
+      log.e('================= 카카오 로그인 에러 끝 =================');
       return UiState.failure('카카오 로그인에 실패했습니다.');
     }
   }
@@ -86,8 +86,10 @@ class AuthViewModel extends GetxController {
         socialType: AuthConstants.appleLoginType,
       );
 
-      await _getProfile();
-      await _initializeAndRegisterFcm();
+      if (loginStatus.$1 && loginStatus.$2) {
+        await _getProfile();
+        await _initializeAndRegisterFcm();
+      }
 
       return UiState.success(loginStatus);
     } catch (e, stack) {
@@ -105,6 +107,7 @@ class AuthViewModel extends GetxController {
         success: (profile) {
           _pref.setNickname(nickname: profile.nickname);
           _pref.setCommunity(community: profile.community.name);
+          _pref.setProfileStatus(profileStatus: true);
         },
         failure: (msg) {},
       );

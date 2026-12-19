@@ -58,12 +58,11 @@ class SplashViewModel extends GetxController {
     appVersionRes.when(
       loading: () {},
       success: (appVersionRes) {
-        // if (appVersionRes.versionCode > versionCode) {
-        //   appVersion.value = appVersionRes;
-        // } else {
-        //   determineNextRoute();
-        // }
-        determineNextRoute();
+        if (appVersionRes.versionCode > versionCode) {
+          appVersion.value = appVersionRes;
+        } else {
+          determineNextRoute();
+        }
       },
       failure: (msg) {
         deSnackBar(ErrorConstants.SERVER_ERROR);
