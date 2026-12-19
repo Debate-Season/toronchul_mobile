@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:debateseason_frontend_v1/common/enums/opinion_type.dart';
+import 'package:debateseason_frontend_v1/core/constants/de_colors.dart';
 import 'package:debateseason_frontend_v1/core/network/dio_client.dart';
 import 'package:debateseason_frontend_v1/core/routers/get_router_name.dart';
 import 'package:debateseason_frontend_v1/core/services/shared_preferences_service.dart';
@@ -106,7 +107,7 @@ class FcmService {
 
   Future<void> _initLocalNotifications() async {
     const androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+        AndroidInitializationSettings('@drawable/ic_notification');
     const iosSettings = DarwinInitializationSettings();
 
     await _localNotifications.initialize(
@@ -230,6 +231,7 @@ class FcmService {
       importance: Importance.high,
       priority: Priority.high,
       tag: chatTag,
+      color: DeColors.brand,
     );
     final iosDetails = DarwinNotificationDetails(threadIdentifier: chatTag);
 

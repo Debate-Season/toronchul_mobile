@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 알림 작은 아이콘: 앱 로고(assets/icons/ic_logo.svg) 말풍선 모양. 안드로이드는 모양만 쓰고 색은 notification_color로 칠함 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M20.4,2.9995H3.6C2.716,2.9995 2,3.7155 2,4.5995V20.5995C2,20.7035 2.04,20.8035 2.116,20.8835C2.272,21.0395 2.524,21.0395 2.68,20.8835L6.096,17.4675C6.396,17.1675 6.804,16.9995 7.228,16.9995H20.4C21.284,16.9995 22,16.2835 22,15.3995V4.5995C22,3.7155 21.284,2.9995 20.4,2.9995Z" />
+</vector>

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <color name="ic_launcher_background">#FF161416</color>
+  <!-- 알림 아이콘 색 (DeColors.brand) -->
+  <color name="notification_color">#FF996BFA</color>
 </resources>
