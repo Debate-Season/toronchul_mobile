@@ -5,6 +5,8 @@ import 'package:debateseason_frontend_v1/core/network/dio_client.dart';
 import 'package:debateseason_frontend_v1/core/routers/get_router_name.dart';
 import 'package:debateseason_frontend_v1/core/services/shared_preferences_service.dart';
 import 'package:debateseason_frontend_v1/features/chat/data/data_sources/room_data_source.dart';
+import 'package:debateseason_frontend_v1/features/chat/presentation/view_models/chat_room_view_model.dart';
+import 'package:debateseason_frontend_v1/features/chat/presentation/view_models/debate_room_view_model.dart';
 import 'package:debateseason_frontend_v1/features/notification/domain/entities/fcm_token_entity.dart';
 import 'package:debateseason_frontend_v1/features/notification/domain/repositories/fcm_token_repository.dart';
 import 'package:debateseason_frontend_v1/utils/logger.dart';
@@ -245,12 +247,20 @@ class FcmService {
     final chatRoomId = int.tryParse(chatId);
     if (chatRoomId == null) return;
 
+    // 이미 그 채팅방을 보고 있으면 그대로 둠
+    if (Get.currentRoute == GetRouterName.chat &&
+        _activeChatRoomId == chatRoomId) {
+      return;
+    }
+
     try {
       // RoomDataSource는 DebateBinding에서만 등록되므로 미등록 상태일 수 있음
       final dataSource = Get.isRegistered<RoomDataSource>()
           ? Get.find<RoomDataSource>()
           : RoomDataSource(DioClient().dio);
       final response = await dataSource.getRoom(chatroomId: chatRoomId);
+
+      await _closeRoomScreens();
 
       // 입장(찬반)을 선택하지 않은 방이면 채팅방 대신 입장 선택 화면으로 보냄
       if (response.data.opinion == OpinionType.neutral) {
@@ -267,6 +277,28 @@ class FcmService {
       );
     } catch (e) {
       log.e('Failed to navigate to chat room $chatRoomId: $e');
+    }
+  }
+
+  /// 채팅방/입장 선택 화면이 열려 있으면 메인까지 닫고, 이전 화면이 정리될 때까지 기다린다.
+  ///
+  /// 두 화면의 ViewModel이 태그 없이 등록돼 있어서, 열려 있는 상태로 같은 화면을 또 열면
+  /// GetX가 이동을 무시하거나(preventDuplicates) 이전 방의 ViewModel을 그대로 쓰고,
+  /// 이전 화면이 닫힐 때 새 화면의 ViewModel까지 지워진다.
+  Future<void> _closeRoomScreens() async {
+    bool isRoomScreenOpen() =>
+        Get.isRegistered<ChatRoomViewModel>() ||
+        Get.isRegistered<DebateRoomViewModel>();
+
+    if (!isRoomScreenOpen()) return;
+
+    Get.until(
+      (route) => route.settings.name == GetRouterName.main || route.isFirst,
+    );
+
+    // 닫힘 애니메이션이 끝나야 ViewModel이 삭제되므로 최대 1초 대기
+    for (var i = 0; i < 20 && isRoomScreenOpen(); i++) {
+      await Future.delayed(const Duration(milliseconds: 50));
     }
   }
 
