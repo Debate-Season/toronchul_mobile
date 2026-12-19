@@ -59,6 +59,15 @@ class SharedPreferencesService {
     return newId;
   }
 
+  static const _foregroundNotificationKey = 'foreground_notification_enabled';
+
+  /// 앱 실행 중(포그라운드) 채팅 알림 표시 여부. 기본값 켜짐.
+  Future<void> setForegroundNotificationEnabled(bool enabled) async =>
+      await _prefs.setBool(_foregroundNotificationKey, enabled);
+
+  bool getForegroundNotificationEnabled() =>
+      _prefs.getBool(_foregroundNotificationKey) ?? true;
+
   String _generateUuidV4() {
     final random = Random.secure();
     final bytes = List<int>.generate(16, (_) => random.nextInt(256));
@@ -69,13 +78,17 @@ class SharedPreferencesService {
         '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
   }
 
-  /// 로그아웃/탈퇴 시 호출. 기기 ID는 유지한다.
+  /// 로그아웃/탈퇴 시 호출. 기기 ID와 기기 단위 알림 설정은 유지한다.
   /// (기기 ID가 바뀌면 서버에 같은 FCM 토큰이 다른 deviceId로 중복 등록될 수 있음)
   Future<void> clear() async {
     final deviceId = _prefs.getString(_deviceIdKey);
+    final foregroundEnabled = _prefs.getBool(_foregroundNotificationKey);
     await _prefs.clear();
     if (deviceId != null) {
       await _prefs.setString(_deviceIdKey, deviceId);
+    }
+    if (foregroundEnabled != null) {
+      await _prefs.setBool(_foregroundNotificationKey, foregroundEnabled);
     }
   }
 }

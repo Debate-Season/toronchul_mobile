@@ -9,3 +9,5 @@ export 'de_progress_indicator.dart';
 export 'de_scaffold.dart';
 export 'de_text.dart';
 export 'de_text_field.dart';
+export 'de_toggle.dart';
+export 'de_toggle_tile.dart';

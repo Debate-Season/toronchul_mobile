@@ -60,6 +60,14 @@ class FcmService {
     if (_activeChatRoomId == chatRoomId) _activeChatRoomId = null;
   }
 
+  /// 기기(OS) 설정에서 이 앱의 알림이 허용되어 있는지
+  Future<bool> isSystemNotificationEnabled() async {
+    final settings = await FirebaseMessaging.instance.getNotificationSettings();
+    final status = settings.authorizationStatus;
+    return status == AuthorizationStatus.authorized ||
+        status == AuthorizationStatus.provisional;
+  }
+
   Future<void> _initialize() async {
     _messaging = FirebaseMessaging.instance;
     _prefs = SharedPreferencesService();
@@ -158,6 +166,9 @@ class FcmService {
       final type = data['type'];
 
       if (type != 'chat') return;
+
+      // 설정에서 '앱 실행 중 알림'을 끈 경우
+      if (!_prefs.getForegroundNotificationEnabled()) return;
 
       final previewLevel = int.tryParse(data['previewLevel'] ?? '0') ?? 0;
       if (previewLevel == 0) return; // 알림 표시 안 함

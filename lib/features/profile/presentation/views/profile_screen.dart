@@ -75,6 +75,8 @@ class ProfileScreen extends GetView<ProfileViewModel> {
               );
             }),
             DeGaps.v40,
+            _notification(),
+            DeGaps.v40,
             _support(),
             DeGaps.v40,
             _terms(),
@@ -196,6 +198,37 @@ class ProfileScreen extends GetView<ProfileViewModel> {
             ),
           ],
         )
+      ],
+    );
+  }
+
+  Widget _notification() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DeText(
+          '알림',
+          style: DeFonts.header18Sb,
+        ),
+        DeGaps.v6,
+        DeGestureDetector(
+          onTap: () {
+            Get.toNamed(GetRouterName.notificationSettings);
+          },
+          child: Padding(
+            padding: DeDimensions.vertical12,
+            child: Row(
+              children: [
+                DeText(
+                  '토론방 알림 설정',
+                  style: DeFonts.body16M.copyWith(color: DeColors.grey30),
+                ),
+                Spacer(),
+                SvgPicture.asset(DeIcons.icArrowRightGrey50),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }

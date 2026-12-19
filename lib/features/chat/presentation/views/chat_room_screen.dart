@@ -8,6 +8,7 @@ import 'package:debateseason_frontend_v1/features/chat/domain/entities/chat_mess
 import 'package:debateseason_frontend_v1/features/chat/presentation/view_models/chat_room_view_model.dart';
 import 'package:debateseason_frontend_v1/features/chat/presentation/widgets/chat_input_field.dart';
 import 'package:debateseason_frontend_v1/features/chat/presentation/widgets/chat_message.dart';
+import 'package:debateseason_frontend_v1/features/chat/presentation/widgets/chat_room_more_sheet.dart';
 import 'package:debateseason_frontend_v1/utils/amplitude_util.dart';
 import 'package:debateseason_frontend_v1/utils/date_format_util.dart';
 import 'package:debateseason_frontend_v1/utils/de_snack_bar.dart';
@@ -87,33 +88,17 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       ),
       isCenter: false,
       actions: [
-        Row(
-          children: [
-            DeText(
-              "신고 방침",
-              style: DeFonts.caption12M.copyWith(color: DeColors.grey50),
-            ),
-            DeGaps.h2,
-            GestureDetector(
-              child: SvgPicture.asset(
-                DeIcons.icInfoGrey50,
-                width: 16.0,
-                height: 16.0,
-              ),
-              onTap: () {
-                DeDialogWithSingleButton.show(
-                    dialogTitle: "신고 방침",
-                    dialogTexts: [
-                      "• 신고 3회 누적 시, 해당 대화 작성자에 대한 신고가 진행됩니다.",
-                      "• 신고는 제출 후 수정이 불가하며, 신고는 접수 후 24시간 이내에 처리됩니다.",
-                      "• 허위 신고 시 신고자의 서비스 이용이 제한될 수 있으니 주의해 주세요."
-                    ],
-                    doneText: "확인",
-                    onTapDone: () {});
-              },
-            ),
-          ],
-        )
+        DeGestureDetector(
+          onTap: () => ChatRoomMoreSheet.show(
+            context: context,
+            chatRoomId: viewModel.room.chatRoomId,
+            onTapReportPolicy: _showReportPolicy,
+          ),
+          child: Padding(
+            padding: DeDimensions.all8,
+            child: SvgPicture.asset(DeIcons.icMoreGrey50),
+          ),
+        ),
       ],
       bottom: PreferredSize(
         preferredSize: Size.fromHeight(1.0),
@@ -122,6 +107,19 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           height: 1.0,
         ),
       ),
+    );
+  }
+
+  void _showReportPolicy() {
+    DeDialogWithSingleButton.show(
+      dialogTitle: "신고 방침",
+      dialogTexts: [
+        "• 신고 3회 누적 시, 해당 대화 작성자에 대한 신고가 진행됩니다.",
+        "• 신고는 제출 후 수정이 불가하며, 신고는 접수 후 24시간 이내에 처리됩니다.",
+        "• 허위 신고 시 신고자의 서비스 이용이 제한될 수 있으니 주의해 주세요."
+      ],
+      doneText: "확인",
+      onTapDone: () {},
     );
   }
 

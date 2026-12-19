@@ -16,6 +16,8 @@ import 'package:debateseason_frontend_v1/features/issuemap/bindings/issuemap_bin
 import 'package:debateseason_frontend_v1/features/issuemap/presentation/views/issuemap_screen.dart';
 import 'package:debateseason_frontend_v1/features/main/main_binding.dart';
 import 'package:debateseason_frontend_v1/features/main/main_screen.dart';
+import 'package:debateseason_frontend_v1/features/notification/bindings/notification_settings_binding.dart';
+import 'package:debateseason_frontend_v1/features/notification/presentation/views/notification_settings_screen.dart';
 import 'package:debateseason_frontend_v1/features/profile/bindings/profile_binding.dart';
 import 'package:debateseason_frontend_v1/features/profile/bindings/profile_image_binding.dart';
 import 'package:debateseason_frontend_v1/features/profile/bindings/profile_input_binding.dart';
@@ -118,6 +120,11 @@ class GetRouter {
       name: GetRouterName.profileTerms,
       page: () => ProfileTermsPage(),
       binding: ProfileBinding(),
-    )
+    ),
+    GetPage(
+      name: GetRouterName.notificationSettings,
+      page: () => NotificationSettingsScreen(),
+      binding: NotificationSettingsBinding(),
+    ),
   ];
 }
