@@ -1,5 +1,6 @@
 import 'package:debateseason_frontend_v1/core/model/cursor_pagination_model.dart';
 import 'package:debateseason_frontend_v1/core/routers/get_router_name.dart';
+import 'package:debateseason_frontend_v1/core/services/fcm_service.dart';
 import 'package:debateseason_frontend_v1/core/services/shared_preferences_service.dart';
 import 'package:debateseason_frontend_v1/core/services/web_socket/stomp_service.dart';
 import 'package:debateseason_frontend_v1/features/chat/data/models/room_res.dart';
@@ -22,6 +23,9 @@ class ChatRoomViewModel extends GetxController {
 
   late final Rx<RoomRes> _room;
 
+  // 포그라운드 알림 차단용 (onInit 실패 시에도 onClose가 안전하도록 nullable로 보관)
+  int? _activeChatRoomId;
+
   List<ChatMessageEntity> get chatMessages => _chatMessages;
 
   RoomRes get room => _room.value;
@@ -33,6 +37,8 @@ class ChatRoomViewModel extends GetxController {
     try {
       final Map<String, dynamic> arguments = Get.arguments;
       _room = Rx<RoomRes>(arguments['room']);
+      _activeChatRoomId = _room.value.chatRoomId;
+      FcmService().enterChatRoom(_activeChatRoomId!);
 
       log.d('opinion: ${room.opinion}');
     } catch (e) {
@@ -44,6 +50,8 @@ class ChatRoomViewModel extends GetxController {
 
   @override
   void onClose() {
+    final chatRoomId = _activeChatRoomId;
+    if (chatRoomId != null) FcmService().leaveChatRoom(chatRoomId);
     _stompService.disconnect();
     super.onClose();
   }

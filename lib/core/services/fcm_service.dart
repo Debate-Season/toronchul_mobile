@@ -37,6 +37,9 @@ class FcmService {
   // 앱 종료 상태에서 알림 탭으로 실행된 경우, 메인 화면 진입 후 이동할 채팅방 ID
   String? _pendingChatId;
 
+  // 현재 화면에 열려 있는 채팅방 ID (이 방의 메시지는 포그라운드 알림을 띄우지 않음)
+  int? _activeChatRoomId;
+
   // initialize()가 한 번만 실행되도록 보장 (재로그인 시 리스너 중복 등록 및 late final 재할당 방지)
   Future<void>? _initFuture;
 
@@ -45,6 +48,14 @@ class FcmService {
   FcmService._internal();
 
   Future<void> initialize() => _initFuture ??= _initialize();
+
+  /// 채팅방 화면 진입 시 호출
+  void enterChatRoom(int chatRoomId) => _activeChatRoomId = chatRoomId;
+
+  /// 채팅방 화면 종료 시 호출 (다른 방이 이미 열렸으면 유지)
+  void leaveChatRoom(int chatRoomId) {
+    if (_activeChatRoomId == chatRoomId) _activeChatRoomId = null;
+  }
 
   Future<void> _initialize() async {
     _messaging = FirebaseMessaging.instance;
@@ -148,11 +159,20 @@ class FcmService {
       final previewLevel = int.tryParse(data['previewLevel'] ?? '0') ?? 0;
       if (previewLevel == 0) return; // 알림 표시 안 함
 
-      final title = data['topicTitle'] ?? '새 메시지';
+      final chatId = data['chatId'] ?? '';
+      // 지금 보고 있는 채팅방의 메시지면 알림을 띄우지 않음
+      if (_activeChatRoomId != null &&
+          int.tryParse(chatId) == _activeChatRoomId) {
+        return;
+      }
+
+      // 서버와 동일하게 토론 주제 제목이 없으면 '토론철'
+      final topicTitle = data['topicTitle'];
+      final title =
+          (topicTitle == null || topicTitle.isEmpty) ? '토론철' : topicTitle;
       final body = previewLevel >= 2
           ? '${data['nickname'] ?? ''}: ${data['message'] ?? ''}'
           : '새 채팅 메시지가 있습니다.';
-      final chatId = data['chatId'] ?? '';
 
       await _showLocalNotification(
         title: title,
